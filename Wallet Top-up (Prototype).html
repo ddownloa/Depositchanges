@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wallet Top-up (Prototype)</title>
+<style>
+:root{
+  --bg:#f3f5f9;--card:#fff;--ink:#0f1b3d;--sub:#6b7694;--line:#e3e8f2;
+  --brand:#0a56f0;--brand-soft:#eaf1ff;--ok:#12a150;--err:#d92d3a;--err-soft:#fdecee;--dis:#a9c2f5;--dis-ink:#fff;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0c111f;--card:#151c30;--ink:#eef2ff;--sub:#8f9bbd;--line:#262f4a;
+  --brand:#4d82ff;--brand-soft:#1b2a52;--err:#ff6b76;--err-soft:#3a1c24;--dis:#2c3b66;--dis-ink:#8f9bbd;}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang SC","Noto Sans SC","Segoe UI",system-ui,sans-serif;font-size:15px}
+.app{max-width:440px;margin:0 auto;min-height:100vh;padding-bottom:170px}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--card);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+header h1{font-size:17px;margin:0;font-weight:600}
+header a,header button{background:none;border:0;color:var(--sub);font:inherit;font-size:14px;cursor:pointer;padding:4px}
+section{background:var(--card);margin-top:10px;padding:16px}
+h2{font-size:15px;margin:0 0 12px;font-weight:600}
+.bal{display:flex;justify-content:space-between;align-items:center;border-radius:14px;padding:16px;background:linear-gradient(135deg,var(--brand-soft),var(--card));border:1px solid var(--line)}
+.bal small{display:block;color:var(--sub);font-size:12px;margin-bottom:4px}
+.bal b{font-size:28px;color:var(--brand);font-variant-numeric:tabular-nums}
+.bal b i{font-style:normal;font-size:16px;margin-right:2px}
+.rf{border:0;background:var(--brand-soft);color:var(--brand);border-radius:50%;width:34px;height:34px;cursor:pointer;margin-left:6px}
+.rf.spin svg{animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.tabs{display:flex;gap:8px;margin:0 -16px 14px;padding:0 16px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;padding:9px 16px;border-radius:20px;border:1px solid var(--line);background:none;color:var(--sub);font:inherit;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.tab.on{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+.chs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ch{position:relative;height:56px;border-radius:12px;border:1.5px solid var(--line);background:none;color:var(--ink);font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.ch.on{border-color:var(--brand);background:var(--brand-soft)}
+.ch.on::after{content:"✓";position:absolute;top:-1px;right:-1px;background:var(--brand);color:#fff;font-size:11px;width:20px;height:18px;border-radius:0 11px 0 9px;display:flex;align-items:center;justify-content:center}
+.ph{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pi{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:500;color:var(--brand);line-height:1.3}
+.pi svg{flex:none}
+.promo{display:flex;align-items:center;gap:10px;cursor:pointer}
+.cb{width:22px;height:22px;border:1.5px solid var(--sub);border-radius:6px;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px}
+.promo.on .cb{background:var(--brand);border-color:var(--brand)}.promo.on .cb::after{content:"✓"}
+.tk{flex:1;display:flex;border-radius:14px;background:linear-gradient(90deg,var(--brand-soft),var(--card));border:1.5px solid var(--line);overflow:hidden;min-height:96px}
+.promo.on .tk{border-color:var(--brand)}
+.promo.off .tk>*{opacity:.5}
+.tk .l{width:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:1.5px dashed var(--line);color:var(--brand);text-align:center;flex:none}
+.tk .l b{font-size:26px}.tk .l small{font-size:12.5px}
+.tk .r{flex:1;padding:12px;font-size:12.5px;color:var(--sub);line-height:1.6;position:relative;min-width:0}
+.tk .r1{color:var(--ink);font-weight:600;font-size:15px}
+.tk em{color:#e5303c;font-style:normal;font-weight:700}
+.badge{position:absolute;top:10px;right:10px;background:#f0414d;color:#fff;font-size:11px;padding:1px 8px;border-radius:10px}
+.pst{margin-top:8px;font-size:13px;font-weight:600;color:var(--brand);line-height:1.4}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.chip{position:relative;height:46px;border-radius:12px;border:1.5px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:17px;cursor:pointer;font-variant-numeric:tabular-nums;transition:transform .1s}
+.chip:active{transform:scale(.96)}
+.chip.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand);font-weight:700}
+.chip:disabled{opacity:.4;cursor:not-allowed}
+.chip .bd{position:absolute;top:-1.5px;right:-1.5px;background:linear-gradient(135deg,#ff7a2f,#f0414d);color:#fff;font-style:normal;font-size:10.5px;font-weight:700;line-height:1;padding:3px 7px 3px 8px;border-radius:0 11px 0 9px}
+.chip.oth{grid-column:1/-1;font-size:15px;border-style:dashed;color:var(--sub)}
+.chip.oth.on{border-style:solid;color:var(--brand)}
+.inp{margin-top:12px;display:flex;align-items:center;border:1.5px solid var(--brand);border-radius:12px;padding:0 12px;height:52px;background:var(--card);animation:up .2s ease-out}
+.inp.bad{border-color:var(--err);background:var(--err-soft)}
+.inp span{font-size:20px;color:var(--sub);margin-right:8px}
+.inp input{flex:1;border:0;outline:0;background:none;font:inherit;font-size:20px;color:var(--ink);min-width:0;font-variant-numeric:tabular-nums}
+.inp input::placeholder{font-size:14px;color:var(--sub)}
+.msg{min-height:20px;font-size:12.5px;margin:6px 2px 0;color:var(--sub)}.msg.err{color:var(--err)}
+.sum{margin-top:6px;border-top:1px dashed var(--line);padding-top:12px;font-size:14px}
+.sum div{display:flex;justify-content:space-between;padding:4px 0;color:var(--sub)}
+.sum div.g b{color:var(--ok)}
+.sum div.t{color:var(--ink);font-weight:600;font-size:15px}.sum div.t b{color:var(--brand)}
+.note{margin:0 0 10px;padding:10px 14px;border-radius:14px;background:linear-gradient(135deg,var(--brand-soft),var(--card));border:1.5px solid var(--brand);animation:up .2s ease-out}
+.note.bonus{border-color:#ff7a2f;background:rgba(255,122,47,.1)}
+.note .nt{font-size:15px;font-weight:700;line-height:1.4}
+.note .nt em{color:var(--brand);font-style:normal}
+.note.bonus .nt em{color:#e5560f}
+.note .ns{margin-top:4px;font-size:13px;color:var(--sub)}
+.note .ns:empty{display:none}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));z-index:6}
+.bar .in{max-width:440px;margin:0 auto}
+.go{width:100%;height:50px;border:0;border-radius:12px;background:var(--brand);color:#fff;font:inherit;font-size:16px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.go:disabled{background:var(--dis);color:var(--dis-ink);cursor:not-allowed}
+.ld{width:16px;height:16px;border:2px solid #fff6;border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
+.tips{font-size:13px;color:var(--sub);line-height:1.8;padding-left:18px;margin:0}
+.mask{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:20}
+.mask.show{display:flex}
+.sheet{background:var(--card);width:100%;max-width:440px;border-radius:20px 20px 0 0;padding:28px 20px calc(24px + env(safe-area-inset-bottom,0px));text-align:center;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.sheet .ic{width:52px;height:52px;border-radius:50%;background:var(--ok);color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.sheet h3{margin:0 0 6px;font-size:18px}.sheet p{margin:0 0 18px;color:var(--sub);font-size:14px}
+.sheet button{width:100%;height:46px;border-radius:12px;border:0;background:var(--brand);color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* compact layout for one-screen H5 */
+header{padding:10px 16px}header h1{font-size:16px}
+section{margin-top:6px;padding:10px 12px}
+h2{font-size:13.5px;margin:0 0 8px}
+.bal{padding:8px 12px;border-radius:12px}
+.bal>div:first-child{display:flex;align-items:baseline;gap:8px}
+.bal>div:last-child{display:flex;align-items:center;gap:4px}
+.bal small{margin-bottom:0;font-size:11px}
+.bal b{font-size:22px;line-height:1.2}
+.rf{width:28px;height:28px;margin-left:4px}
+.tabs{margin:0 -12px 8px;padding:0 12px;gap:6px}
+.tab{padding:6px 14px;font-size:13px}
+.chs{gap:8px}.ch{height:48px;font-size:14px}
+.tk{min-height:0}
+.tk .l{width:84px}.tk .l b{font-size:22px}.tk .l small{font-size:11px}
+.tk .r{padding:8px 10px;font-size:12px;line-height:1.45}
+.tk .r1{font-size:14px}
+.badge{top:8px;right:8px;font-size:10px}
+.grid{gap:8px}
+.chip{height:40px;font-size:16px}
+.chip.oth{grid-column:auto;font-size:14px}
+.inp{margin-top:8px;height:44px}
+.inp input,.inp span{font-size:18px}
+.msg{min-height:0;margin:4px 2px 0}.msg:empty{display:none}
+.note{margin:0 0 8px;padding:6px 12px;border-radius:10px}
+.note .nt{font-size:14px}
+.bar{padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px))}
+.go{height:44px;font-size:15px}
+.app{padding-bottom:104px}
+@media (max-height:700px){.tk .r{padding:6px 10px}}
+.bal{gap:6px}
+.fund{order:3;margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:6px;background:var(--brand);color:#fff;border:0;border-radius:8px;padding:7px 11px;font:inherit;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}
+.fund:active{transform:scale(.97)}
+button.badge{border:0;font-family:inherit;cursor:pointer;line-height:1.5}
+.sheet.tou{text-align:left}.sheet.tou h3{margin-bottom:12px}
+.sheet.tou ol{margin:0 0 18px;padding-left:20px;color:var(--sub);font-size:14px;line-height:1.7}
+.tabs{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}
+.tabs.end{-webkit-mask-image:none;mask-image:none}
+.inp{border-color:var(--line);animation:none}
+.inp:focus-within{border-color:var(--brand)}
+.inp.bad{border-color:var(--err);background:var(--err-soft)}
+.clr{display:none;flex:none;align-items:center;justify-content:center;width:22px;height:22px;border:0;border-radius:50%;background:var(--line);color:var(--sub);font-size:11px;line-height:1;cursor:pointer;margin-left:6px}
+.inp.has .clr{display:flex}
+.spec{display:none}
+@media (min-width:900px){
+body{display:flex;justify-content:center;align-items:flex-start;gap:32px}
+.app{flex:0 0 440px;width:440px;margin:0}
+.spec{display:block;flex:0 0 360px;width:360px;position:sticky;top:16px;margin-top:16px;max-height:calc(100vh - 32px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;font-size:13px;line-height:1.6}
+.spec h3{margin:0 0 10px;font-size:16px}
+.spec h4{margin:16px 0 6px;font-size:14px;color:var(--brand)}
+.spec p{margin:0 0 8px;color:var(--sub)}
+.spec ul{margin:0;padding-left:18px}.spec li{margin-bottom:5px}
+.spec code{color:var(--brand);font-family:inherit;font-size:12px}
+.spec table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:8px}
+.spec th,.spec td{border-top:1px solid var(--line);padding:6px 5px;text-align:left;vertical-align:top}
+.spec th{color:var(--sub);font-weight:500}
+.spec tr.cur td{background:var(--brand-soft)}
+.bar{left:max(0px,calc((100vw - 832px)/2));right:auto;width:440px}
+.mask{justify-content:flex-start;padding-left:max(0px,calc((100vw - 832px)/2))}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><button aria-label="Back">‹</button><h1>Wallet</h1><a href="#record">Record</a></header>
+
+  <section style="margin-top:0">
+    <div class="bal">
+      <div><b><i>₱</i><span id="bal">166,470.02</span></b></div>
+      <div style="display:contents"><button class="fund" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v13a2 2 0 0 0 2 2h15V7"/><circle cx="16" cy="13.5" r="1.2" fill="currentColor"/></svg>Fund Accounts</button><small id="upd" class="hide">Updated just now</small>
+        <button class="rf" id="rf" aria-label="Refresh balance"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></button></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Payment Methods</h2>
+    <div class="tabs" id="tabs">
+      <button class="tab on" data-m="qr">QRPH</button>
+      <button class="tab" data-m="bank">Bank Transfer</button>
+      <button class="tab" data-m="ew">E-wallet</button>
+      <button class="tab" data-m="code">Redeem Code</button>
+    </div>
+    <div id="chs" class="chs"></div>
+  </section>
+
+  <section id="promoSec">
+    <h2 class="ph">Promotions<span class="pi"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg><span id="pst"></span></span></h2>
+    <div class="promo" id="promo" role="checkbox" tabindex="0" aria-checked="false">
+      <span class="cb"></span>
+      <div class="tk">
+        <div class="l"><b>10%</b><small>Top-up Coupon</small></div>
+        <div class="r"><button type="button" class="badge" id="touBtn" aria-label="Terms of use">TOU</button>
+          <div class="r1">Capped at <em>₱4,000</em></div>
+          <div>Turnover Requirement: <b id="tov">₱200.00</b></div>
+          <div>Min deposit ₱200</div>
+          </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="amtSec">
+    <h2>Payment Amount</h2>
+    <div class="grid" id="chips"></div>
+    <div id="inpw">
+      <div class="inp" id="inp"><span>₱</span><input id="amt" inputmode="numeric" autocomplete="off" placeholder="Enter amount"><button type="button" class="clr" id="clr" aria-label="Clear amount">✕</button></div>
+      <div class="msg" id="msg"></div>
+    </div>
+  </section>
+
+  <section id="codeSec" class="hide">
+    <h2>Enter Redeem Code</h2>
+    <div class="inp"><input id="code" placeholder="Enter 6–16 character code" maxlength="16" autocapitalize="characters" style="text-transform:uppercase"></div>
+    <div class="msg">Codes are not case-sensitive. Credited instantly once redeemed.</div>
+  </section>
+
+</div>
+
+<aside class="spec" aria-label="Interaction notes">
+<h3>交互说明</h3>
+<h4>① Promotions 后的 info 提示</h4>
+<p>位置：标题 Promotions 后，蓝色 info 图标 + 蓝色小字，不可点击。随金额和券勾选状态实时变化，当前状态对应的行会高亮。</p>
+<table id="specT"><thead><tr><th>券</th><th>金额</th><th>文案</th></tr></thead><tbody>
+<tr data-k="1"><td>已勾选</td><td>未选 / 未输入，或超过渠道上限</td><td><code>Deposit ₱200+ to get the 10% bonus</code></td></tr>
+<tr data-k="2"><td>已勾选</td><td>低于 ₱200</td><td><code>Add ₱X more to get the bonus</code><br>X = 200 − 当前金额</td></tr>
+<tr data-k="3"><td>已勾选</td><td>₱200 起，不超过渠道上限</td><td><code>Bonus +₱X added</code><br>X = 金额 × 10%</td></tr>
+<tr data-k="4"><td>已勾选</td><td>≥ ₱40,000（赠送封顶）</td><td><code>Bonus +₱4,000 added (cap reached)</code></td></tr>
+<tr data-k="5"><td>未勾选</td><td>₱200 起</td><td><code>Tick to get +₱X bonus</code></td></tr>
+<tr data-k="6"><td>未勾选</td><td>未选，或低于 ₱200</td><td><code>Tick to get 10% bonus on ₱200+</code></td></tr>
+</tbody></table>
+<p>触发时机：点快捷金额、输入 / 清除金额、勾选 / 取消券、切换支付方式导致金额被清空、充值成功后重置（券恢复勾选）。</p>
+<h4>② 快捷金额与 Bonus 角标</h4>
+<ul>
+<li><b>点击</b>：点哪个就把输入栏设为该金额（覆盖当前金额，不累加），按钮高亮。手动输入的金额恰好等于某个快捷金额时，该按钮也会高亮。</li>
+<li><b>置灰</b>：低于当前渠道最低充值额或高于上限的快捷金额置灰不可点。</li>
+<li><b>角标显示条件</b>：券已勾选，且该快捷金额 ≥ ₱200、不超过当前渠道上限。</li>
+<li><b>角标文案</b>：<code>+₱X Bonus</code>，X = 金额 × 10%（上限 ₱4,000）。如 200 → +₱20，1,000 → +₱100，20,000 → +₱2,000。</li>
+<li><b>不显示角标</b>：10 / 50 / 100（仍可正常选择，只是没有优惠）；置灰不可选的金额；输入栏本身不带角标。</li>
+<li><b>取消勾选券</b>：所有角标立即消失，之后选任意金额都不再出现；重新勾选立即恢复。</li>
+<li><b>样式</b>：按钮右上角的橙红色角标，选中态不影响角标。</li>
+<li><b>联动</b>：角标、① 的提示文案、底部 Deposit ₱200.00, Get ₱20.00 Bonus 提示条都由券是否勾选控制；提示条只在券勾选且金额 ≥ ₱200 时出现。</li>
+</ul>
+<h4>③ 金额输入框的清除按钮</h4>
+<ul>
+<li><b>位置样式</b>：输入框右侧的灰色圆形 ✕ 按钮。</li>
+<li><b>显示条件</b>：输入框有内容时显示，内容为空时隐藏。点快捷金额或手动输入后立即出现。</li>
+<li><b>点击后</b>：一次性清空金额，不会主动聚焦输入栏，不弹出手机键盘。需要重新输入时，用户再点输入栏即可，也可以直接点快捷金额。</li>
+<li><b>联动变化</b>：快捷金额高亮取消；红色超限错误提示消失；底部 Deposit ₱200.00, Get ₱20.00 Bonus 提示条消失；支付按钮回到禁用态（浅蓝色，文案仍为 Submit）；Promotions 后的提示回到「未选金额」对应文案。</li>
+<li><b>不影响</b>：优惠券的勾选状态、当前支付方式和渠道保持不变；点击清除不会触发支付。</li>
+<li><b>其他清空场景</b>：切换支付方式时金额超出新渠道限额被自动清空、充值成功后重置，这两种情况下 ✕ 也会同步隐藏。</li>
+</ul>
+<h4>④ 底部 Deposit / Bonus 提示条</h4>
+<ul>
+<li><b>位置样式</b>：固定在页面底部、支付按钮正上方，浅橙色底 + 橙色边框，文字加粗，赠送部分橙色强调。不可点击。</li>
+<li><b>文案</b>：<code>Deposit ₱{充值金额}, Get ₱{赠送金额} Bonus</code>，两个金额都保留两位小数并带千分位。如 Deposit ₱200.00, Get ₱20.00 Bonus；Deposit ₱1,000.00, Get ₱100.00 Bonus。</li>
+<li><b>赠送金额</b>：= 充值金额 × 10%，按分向下取整，最多 ₱4,000.00（充值 ≥ ₱40,000 时固定为 ₱4,000.00）。</li>
+<li><b>显示条件</b>（需同时满足）：券已勾选；金额 ≥ ₱200；金额不超过当前渠道上限；当前在 QRPH / Bank Transfer / E-wallet 标签。</li>
+<li><b>不显示</b>：券取消勾选；未选金额或金额低于 ₱200；金额超限或低于最低额（输入栏红字提示）；Redeem Code 标签；点击 ✕ 清空后。</li>
+<li><b>实时更新</b>：点快捷金额、输入金额、清除、勾选 / 取消券、切换支付方式时立即刷新，无需提交。</li>
+<li><b>出现 / 消失</b>：出现时轻微上滑渐显；提示条向上展开，支付按钮位置保持不动。</li>
+<li><b>与支付按钮的关系</b>：按钮文案固定为 Submit，提示条只补充赠送信息。</li>
+<li><b>提交后</b>：支付成功并点「Done」后重置（金额清空、券恢复勾选），提示条消失。</li>
+</ul>
+<h4>⑤ 券卡片上的 Turnover Requirement</h4>
+<ul>
+<li><b>位置</b>：优惠券卡片右侧，Capped at ₱4,000 下方。</li>
+<li><b>文案</b>：<code>Turnover Requirement: ₱{流水金额}</code>，金额保留两位小数并带千分位，如 Turnover Requirement: ₱500.00。</li>
+<li><b>数值</b>：= 当前充值金额 × 1 倍（演示规则，倍数以实际配置为准）。充值 ₱500 → ₱500.00，充值 ₱1,000 → ₱1,000.00。</li>
+<li><b>参考值</b>：未选金额、金额低于 ₱200 或超出渠道上限时，显示最低充值对应的 ₱200.00。</li>
+<li><b>实时更新</b>：随金额变化立即刷新，与券是否勾选无关，取消勾选后仍照常显示。</li>
+<li><b>相关</b>：点击卡片右上角 TOU 打开规则面板，面板里的流水描述需要与这里保持一致。</li>
+</ul>
+</aside>
+<div class="bar"><div class="in"><div class="note hide" id="sum"><div class="nt" id="nt"></div></div><button class="go" id="go" disabled>Submit</button></div></div>
+<div class="mask" id="tou"><div class="sheet tou" role="dialog" aria-label="Terms of Use"><h3>Top-up Coupon · Terms of Use</h3><ol><li>Deposit ₱200 or more to receive a 10% bonus.</li><li>The bonus is capped at ₱4,000 per deposit.</li><li>The turnover requirement equals your deposit amount and must be completed before the bonus can be withdrawn.</li><li>The coupon applies when ticked. Untick it to deposit without a bonus.</li></ol><button id="touOk">Got it</button></div></div>
+<div class="mask" id="mask"><div class="sheet"><div class="ic">✓</div><h3 id="rt"></h3><p id="rp"></p><button id="ok">Done</button></div></div>
+
+<script>
+const M={
+  qr:{min:10,max:50000,ch:[["qrph","QR Ph"],["palawan","PalawanPay"]]},
+  bank:{min:10,max:50000,ch:[["bpi","BPI"],["bdo","BDO"],["ubp","UnionBank"]]},
+  ew:{min:10,max:500000,ch:[["gcash","GCash"],["maya","Maya"],["grab","GrabPay"]]},
+  code:{}
+};
+const PROMO={rate:.1,cap:4000,min:200};
+const PRE=[10,50,100,200,500,1000,5000,10000,20000];
+const st={m:"qr",ch:{qr:"qrph",bank:"bpi",ew:"gcash"},amt:0,other:false,coupon:true,busy:false,bal:166470.02};
+const $=id=>document.getElementById(id);
+const f=n=>n.toLocaleString("en-US",{maximumFractionDigits:2});
+const f2=n=>n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const isCode=()=>st.m==="code";
+const amount=()=>Number($("amt").value.replace(/,/g,""))||0;
+const bonus=a=>Math.min(Math.floor(a*PROMO.rate*100)/100,PROMO.cap);
+const chName=()=>{const c=M[st.m].ch.find(x=>x[0]===st.ch[st.m]);return c?c[1]:""};
+
+function check(){
+  const a=amount(),c=M[st.m];
+  if(!a)return{ok:false,hint:"Select or enter an amount"};
+  if(a<c.min)return{ok:false,err:`Minimum deposit is ₱${f(c.min)}`};
+  if(a>c.max)return{ok:false,err:`Maximum per deposit is ₱${f(c.max)}`};
+  return{ok:true};
+}
+function renderChs(){
+  if(isCode())return;
+  $("chs").innerHTML=M[st.m].ch.map(([id,n])=>`<button class="ch ${id===st.ch[st.m]?"on":""}" data-c="${id}">${n}</button>`).join("");
+}
+function render(){
+  const code=isCode();
+  ["chs","promoSec","amtSec"].forEach(i=>$(i).classList.toggle("hide",code));
+  $("codeSec").classList.toggle("hide",!code);if(code)$("sum").classList.add("hide");
+  const go=$("go");
+  if(code){
+    const l=$("code").value.trim().length;
+    if(!st.busy){go.disabled=l<6;go.textContent="Submit";}
+    return;
+  }
+  const c=M[st.m],a=amount(),v=check();
+  $("chips").innerHTML=PRE.map(p=>`<button class="chip ${p===a?"on":""}" data-v="${p}" ${p<c.min||p>c.max?"disabled":""}>${f(p)}${st.coupon&&p>=PROMO.min&&p<=c.max?`<i class="bd">+₱${f(bonus(p))} Bonus</i>`:""}</button>`).join("")
+    ;
+  $("inp").classList.toggle("has",!!$("amt").value);
+  $("inp").classList.toggle("bad",!!v.err);
+  $("msg").className="msg"+(v.err?" err":"");
+  $("msg").textContent=v.err||"";$("amt").placeholder=`₱${f(c.min)} – ₱${f(c.max)}`;
+  // 优惠券
+  const elig=a>=PROMO.min&&a<=c.max, applied=st.coupon&&elig, b=elig?bonus(a):0;
+  const p=$("promo");
+  $("tov").textContent="₱"+f2(elig?a:PROMO.min);
+  {const k=!st.coupon?(elig?5:6):(!elig?((a&&a<PROMO.min)?2:1):(b>=PROMO.cap?4:3));document.querySelectorAll("#specT tr[data-k]").forEach(r=>r.classList.toggle("cur",+r.dataset.k===k));}
+  p.classList.toggle("on",st.coupon);
+  p.setAttribute("aria-checked",st.coupon);
+  $("pst").textContent=!st.coupon?(elig?`Tick to get +₱${f2(b)} bonus`:`Tick to get ${Math.round(PROMO.rate*100)}% bonus on ₱${f(PROMO.min)}+`)
+    :!elig?(a&&a<PROMO.min?`Add ₱${f(PROMO.min-a)} more to get the bonus`:`Deposit ₱${f(PROMO.min)}+ to get the ${Math.round(PROMO.rate*100)}% bonus`):`Bonus +₱${f2(b)} added${b>=PROMO.cap?" (cap reached)":""}`;
+  // 明细
+  $("sum").classList.toggle("hide",!(v.ok&&applied));
+  
+  if(v.ok){
+    $("nt").innerHTML=`Deposit ₱${f2(a)}, Get <em>₱${f2(b)} Bonus</em>`;
+    
+    $("sum").classList.toggle("bonus",applied);
+  }
+  if(st.busy)return;
+  go.disabled=!v.ok;
+  go.textContent="Submit";
+}
+$("chips").onclick=e=>{
+  const b=e.target.closest("button");if(!b||b.disabled)return;
+  
+  $("amt").value=Number(b.dataset.v).toLocaleString("en-US");render();
+};
+$("amt").oninput=e=>{
+  const d=e.target.value.replace(/\D/g,"").slice(0,7);
+  e.target.value=d?Number(d).toLocaleString("en-US"):"";render();
+};
+const tog=()=>{st.coupon=!st.coupon;render();};
+$("promo").onclick=tog;
+$("promo").onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();tog();}};
+$("code").oninput=render;
+$("chs").onclick=e=>{const b=e.target.closest("button");if(!b)return;st.ch[st.m]=b.dataset.c;renderChs();render();};
+$("tabs").onclick=e=>{
+  const b=e.target.closest("button");if(!b)return;
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t===b));
+  st.m=b.dataset.m;
+  if(!isCode()){
+    const c=M[st.m];
+    {const cur=amount();if(cur&&(cur<c.min||cur>c.max))$("amt").value="";} // 超出新渠道限额则清空，其余保留
+    renderChs();
+  }else $("code").focus();
+  render();
+};
+$("rf").onclick=()=>{
+  const b=$("rf");if(b.classList.contains("spin"))return;
+  b.classList.add("spin");$("upd").textContent="Updating…";
+  setTimeout(()=>{b.classList.remove("spin");$("upd").textContent="Updated just now";},900);
+};
+$("go").onclick=()=>{
+  if(st.busy||$("go").disabled)return;
+  st.busy=true;$("go").disabled=true;
+  $("go").innerHTML='<span class="ld"></span>Processing, please wait';
+  setTimeout(()=>{
+    let add=0;
+    if(isCode()){add=100;$("rt").textContent="Redeemed";$("rp").textContent="₱100 has been credited (demo)";}
+    else{
+      const a=amount(),elig=a>=PROMO.min,b=st.coupon&&elig?bonus(a):0;add=a+b;
+      if(st.m==="qr"){$("rt").textContent="QR code ready";$("rp").textContent=`Scan within 10 minutes to pay ₱${f(a)}`;add=0;}
+      else{$("rt").textContent="Top-up successful (demo)";$("rp").textContent=`₱${f2(a)} credited`+(b?`, plus ₱${f2(b)} bonus`:"");}
+    }
+    st.bal+=add;$("bal").textContent=f2(st.bal);
+    $("mask").classList.add("show");
+  },1500);
+};
+$("ok").onclick=()=>{
+  $("mask").classList.remove("show");st.busy=false;
+  st.coupon=true;$("amt").value="";$("code").value="";render();
+};
+renderChs();render();
+const tabsEl=$("tabs"),tabEnd=()=>tabsEl.classList.toggle("end",tabsEl.scrollLeft+tabsEl.clientWidth>=tabsEl.scrollWidth-4);
+tabsEl.addEventListener("scroll",tabEnd);addEventListener("resize",tabEnd);tabEnd();
+$("touBtn").onclick=e=>{e.stopPropagation();$("tou").classList.add("show");};
+$("touBtn").onkeydown=e=>e.stopPropagation();
+const touClose=()=>$("tou").classList.remove("show");
+$("touOk").onclick=touClose;$("tou").onclick=e=>{if(e.target===$("tou"))touClose();};
+$("amt").addEventListener("focus",()=>setTimeout(()=>$("amt").scrollIntoView({block:"center",behavior:"smooth"}),300));
+if(window.visualViewport){const vv=visualViewport,bar=document.querySelector(".bar"),fix=()=>{bar.style.bottom=Math.max(0,innerHeight-vv.height-vv.offsetTop)+"px";};vv.addEventListener("resize",fix);vv.addEventListener("scroll",fix);}
+$("clr").onclick=()=>{$("amt").value="";render();};
+</script>
+</body>
+</html>
