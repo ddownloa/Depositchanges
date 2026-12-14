@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wallet – Withdraw</title>
+<meta name="claude:search" content="Mobile wallet withdrawal page. Pick a payout method (GCash, Maya, E-Wallet, Bank Card), choose an amount with quick-add buttons, and see the turnover requirement shown right below the amount field. Looks like a typical Philippine betting or e-wallet app cashier screen.">
+<style>
+:root{--bg:#F4F6FA;--card:#fff;--text:#0F1B3D;--muted:#5B6478;--line:#E1E5EE;--chip:#F8F9FC;--primary:#0A4FE0;--primary-soft:#EEF3FF;--primary-dis:#9DB9F5;--warn-bg:#FFF7E8;--warn-line:#F5D9A0;--warn-text:#7A4B00;--warn-bar:#F0DFB8;--warn-fill:#E58A00;--ok-bg:#EAF8F0;--ok-line:#A8DFC1;--ok-text:#0B6B40;--err:#C62828;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1424;--card:#171E33;--text:#EAF0FF;--muted:#9AA6C2;--line:#2A3454;--chip:#1D2540;--primary:#5B8CFF;--primary-soft:#1B2A55;--primary-dis:#3A4F8A;--warn-bg:#2B2210;--warn-line:#5A4515;--warn-text:#F3C877;--warn-bar:#4A3A17;--warn-fill:#F0A030;--ok-bg:#112A1E;--ok-line:#1F5A3C;--ok-text:#6FD6A0;--err:#FF7A7A}}
+:root[data-theme="dark"]{--bg:#0E1424;--card:#171E33;--text:#EAF0FF;--muted:#9AA6C2;--line:#2A3454;--chip:#1D2540;--primary:#5B8CFF;--primary-soft:#1B2A55;--primary-dis:#3A4F8A;--warn-bg:#2B2210;--warn-line:#5A4515;--warn-text:#F3C877;--warn-bar:#4A3A17;--warn-fill:#F0A030;--ok-bg:#112A1E;--ok-line:#1F5A3C;--ok-text:#6FD6A0;--err:#FF7A7A}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,"Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}
+.app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;gap:8px}
+header{background:var(--card);height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+header b{font-size:17px}header span{font-size:14px;color:var(--muted)}
+section{background:var(--card);padding:16px}
+h2{font-size:16px;margin:0 0 12px}
+.lbl{font-size:15px;margin:0 0 10px}
+.bal{background:var(--primary-soft);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}.bal .top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}.tr[hidden]{display:none}.tr b{color:var(--err)}.tr{font-size:14px;color:var(--text);display:block;line-height:1.5}.tr button{background:none;border:0;padding:0;min-height:0;color:var(--primary);font-size:14px;font-family:inherit;cursor:pointer}
+.bal strong{font-size:24px;color:var(--primary)}
+.btn{background:var(--primary);color:#fff;border:0;border-radius:6px;min-height:44px;padding:0 14px;font-size:14px;font-family:inherit;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.m{flex:1 1 28%;min-height:44px;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:8px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer}
+.m[aria-pressed="true"]{border-color:var(--primary);background:var(--primary-soft);color:var(--primary)}
+.acct{min-height:48px;border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;padding:0 12px;font-size:15px;font-weight:700;color:var(--primary);margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.q{min-height:44px;border:1px solid var(--line);background:var(--chip);color:var(--muted);border-radius:8px;font-size:16px;font-family:inherit;cursor:pointer}
+.amt{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;min-height:50px;padding:0 14px;gap:8px}
+.amt:focus-within{border-color:var(--primary)}
+.amt input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font-size:15px;font-family:inherit}
+.amt input::placeholder{color:var(--muted)}
+.all{background:none;border:0;color:var(--primary);font-size:18px;font-weight:700;min-height:44px;font-family:inherit;cursor:pointer}
+.err{font-size:13px;color:var(--err);margin:10px 0 0;min-height:18px}
+.foot{padding:8px 16px 24px;display:flex;flex-direction:column;gap:12px}
+.sub{min-height:48px;border:0;border-radius:10px;background:var(--primary);color:#fff;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer}
+.sub:disabled{background:var(--primary-dis);cursor:not-allowed}
+.agree{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.agree input{width:20px;height:20px;margin:0}
+.ok{display:none;text-align:center;font-size:14px;color:var(--ok-text)}
+.mask{position:fixed;inset:0;background:rgba(8,12,24,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.mask.on{display:flex}
+.dlg{background:var(--card);width:100%;max-width:420px;overflow-y:auto;border-radius:14px;padding:18px 16px 16px;max-height:80vh;display:flex;flex-direction:column;gap:12px}
+.dlg h3{margin:0;font-size:17px;display:flex;justify-content:space-between;align-items:center}
+.dlg h3 button{background:none;border:0;font-size:24px;line-height:1;min-width:44px;min-height:44px;color:var(--muted);cursor:pointer}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:10px 8px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:600;font-size:13px}
+tfoot td{font-weight:700;border-bottom:0}
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:700;background:var(--primary-soft);color:var(--primary)}
+.tag.b{background:var(--warn-bg);color:var(--warn-text)}.tag.s{background:var(--chip);color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
+.sm{border:1px solid var(--warn-line);background:var(--warn-bg);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.sm.met{border-color:var(--ok-line);background:var(--ok-bg)}
+.sm .h{display:flex;justify-content:space-between;font-size:14px;font-weight:700;color:var(--warn-text)}
+.sm.met .h{color:var(--ok-text)}
+.bar{height:8px;border-radius:4px;background:var(--warn-bar);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--warn-fill);border-radius:4px}
+.sm.met .bar i{background:var(--ok-text)}
+.st{display:flex;justify-content:space-between;gap:6px;font-size:13px;color:var(--muted)}
+.st b{display:block;font-size:14px;color:var(--text)}
+.st .r b{color:var(--warn-fill)}
+.sm.met .st .r b{color:var(--ok-text)}
+.tip{font-size:12px;line-height:1.4;color:var(--muted);margin:0}
+.tag.ok{background:var(--ok-bg);color:var(--ok-text)}
+.tag.w{background:var(--warn-bg);color:var(--warn-text)}
+.sub2{display:block;font-size:11px;color:var(--muted);margin-top:2px;font-weight:400}
+th,td{padding:10px 6px}
+.stage{display:flex;justify-content:center;align-items:flex-start;gap:24px;padding:0 12px}
+.app{width:100%;max-width:420px;margin:0}
+.notes{width:380px;flex:none;position:sticky;top:16px;margin:16px 0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;font-size:13px;line-height:1.55;color:var(--text)}
+.notes h3{margin:0 0 4px;font-size:17px}
+.notes h4{margin:14px 0 4px;font-size:14px;color:var(--primary)}
+.notes ul{margin:4px 0;padding-left:18px}
+.notes li{margin:3px 0}
+.notes p.n{margin:6px 0 2px}
+.notes code{background:var(--chip);border-radius:4px;padding:1px 5px;font-size:12px}
+.demo{margin-top:14px;width:100%;min-height:44px;border:1px dashed var(--primary);background:var(--primary-soft);color:var(--primary);border-radius:8px;font-family:inherit;font-size:14px;cursor:pointer}
+@media (max-width:900px){.stage{flex-direction:column;align-items:center;padding:0}.notes{width:calc(100% - 24px);max-width:420px;position:static}}
+</style>
+</head>
+<body>
+<div class="stage">
+<div class="app">
+<header><b style="font-size:20px;color:var(--muted)">‹</b><b>Wallet</b><span>Record</span></header>
+
+<section>
+<div class="bal">
+<div class="top"><strong>₱ <span id="bal"></span></strong><button class="btn" type="button">Fund Accounts</button></div>
+</div>
+</section>
+
+<section>
+<h2>Withdrawal Methods</h2>
+<div class="row" id="methods"></div>
+</section>
+
+<section>
+<p class="lbl">Select Account</p>
+<div class="acct" id="acct"></div>
+<p class="lbl">Withdraw</p>
+<div class="grid" id="quick"></div>
+
+<div class="amt">
+<input id="amt" type="text" inputmode="numeric" autocomplete="off" placeholder="Withdraw Amount: ₱100~500,000" aria-label="Withdraw amount">
+<button class="all" id="all" type="button">All</button>
+</div>
+
+<p class="err" id="err"></p>
+</section>
+
+<div class="foot">
+<div class="tr" id="tr" hidden>Remaining Turnover Requirement: <b id="trAmt"></b> (<button type="button" id="trBtn">Details</button>)</div>
+<button class="sub" id="sub" type="button" disabled>Submit</button>
+<div class="ok" id="ok">Withdrawal request submitted.</div>
+<label class="agree"><input type="checkbox" id="agree" checked> I Agree To The Terms of Use And Privacy Policy</label>
+</div>
+</div>
+<aside class="notes" aria-label="Interaction notes">
+<h3>交互说明</h3>
+<h4>1. 流水提示条</h4>
+<ul>
+<li><b>位置:</b>页面底部,Submit 按钮正上方一行。</li>
+<li><b>显示条件:</b>玩家存在<b>未完成流水</b>(剩余流水合计 &gt; 0)时才显示;流水为 0、或没有任何流水记录时<b>整行不显示</b>,不占位。</li>
+<li><b>显示内容:</b><code>Remaining Turnover Requirement: 剩余流水金额 (Details)</code>(金额红色显示,保留两位小数)。金额为所有记录剩余流水之和(要求 − 已完成),不含已完成部分。</li>
+<li><b>Details:</b>蓝色可点击文字,点击打开流水详情弹窗。</li>
+</ul>
+<h4>2. 详情弹窗</h4>
+<ul>
+<li><b>打开方式:</b>点击 Details,页面居中弹出,背景为半透明遮罩,页面不可操作。</li>
+<li><b>关闭方式:</b>点右上角 ×、点底部 Got it、点遮罩空白处、按 Esc。关闭后回到原页面,状态不变。</li>
+<li><b>弹窗高度:</b>内容过多时,弹窗内部滚动,最高为屏幕高度的 80%。</li>
+</ul>
+<h4>3. 弹窗显示内容</h4>
+<p class="n"><b>① 汇总卡片(上)</b></p>
+<ul>
+<li>标题 Turnover Requirement,右侧状态:有剩余显示橙色 <span class="tag w">Not met</span>,全部完成显示绿色 <span class="tag ok">Met</span>。</li>
+<li>进度条 = 已完成 ÷ 要求合计。</li>
+<li>三项合计:Required(要求)、Completed(已完成)、Remaining(剩余,橙色)。</li>
+<li>提示语:未达标显示 “Complete the remaining turnover before you can withdraw.”</li>
+</ul>
+<p class="n"><b>② 明细表格(下)</b></p>
+<ul>
+<li><b>Type:</b>来源,<span class="tag">Deposit</span> 或 <span class="tag b">Bonus</span> 或 <span class="tag s">Other</span>。</li>
+<li><b>Amount:</b>该笔充值或奖励的金额。</li>
+<li><b>Turnover Req.:</b>该笔需要完成的流水金额。</li>
+<li><b>Status:</b>完成状态。已完成 <span class="tag ok">Completed</span>;未完成 <span class="tag w">Not met</span>。标签下方小字为进度 “已完成 / 要求”。</li>
+</ul>
+<button type="button" class="demo" id="demo">演示:切换为「无未完成流水」</button>
+</aside>
+</div>
+
+<div class="mask" id="mask"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dt">
+<h3><span id="dt">Turnover Details</span><button type="button" id="dx" aria-label="Close">×</button></h3>
+<div class="sm" id="sm">
+<div class="h"><span>Turnover Requirement</span><span id="smState"></span></div>
+<div class="bar"><i id="smBar"></i></div>
+<div class="st"><div>Required<b id="smReq"></b></div><div>Completed<b id="smDone"></b></div><div class="r">Remaining<b id="smRem"></b></div></div>
+<p class="tip" id="smTip"></p>
+</div>
+<div class="tw"><table><thead><tr><th>Type</th><th>Amount</th><th>Turnover Req.</th><th>Status</th></tr></thead><tbody id="tb"></tbody></table></div>
+<button class="btn" type="button" id="dok" style="min-height:44px">Got it</button>
+</div></div>
+<script>
+// ===== Sample data — replace with values from your API =====
+// records: type is "Deposit", "Bonus" or "Other"; done = turnover completed so far
+var DATA = {
+  balance: 1000.10,
+  min: 100, max: 500000,
+  records: [
+    {type:"Deposit", amount:1000, req:1000, done:1000},
+    {type:"Deposit", amount:2000, req:2000, done:1500},
+    {type:"Bonus", amount:500, req:8000, done:0},
+    {type:"Other", amount:200, req:600, done:600}
+  ],
+  accounts: {GCash:"(******4668)", Maya:"Add Maya account", "E-Wallet":"Add E-Wallet account", "Bank Card":"Add bank card"}
+};
+var QUICK=[100,200,500,1000,5000,10000,20000,30000,50000];
+var method="GCash", amount=0;
+function $(i){return document.getElementById(i)}
+function fmt(n){return n.toLocaleString("en-US",{maximumFractionDigits:2})}
+function peso(n){return "₱"+fmt(n)}
+function sum(f){return DATA.records.reduce(function(a,r){return a+f(r)},0)}
+function dn(r){return Math.min(r.done,r.req)}
+function total(){return sum(function(r){return r.req-dn(r)})} // remaining
+
+$("bal").textContent=DATA.balance.toFixed(2);
+Object.keys(DATA.accounts).forEach(function(k){
+  var b=document.createElement("button");b.type="button";b.className="m";b.textContent=k;
+  b.dataset.k=k;b.onclick=function(){method=k;render()};$("methods").appendChild(b);
+});
+QUICK.forEach(function(v){
+  var b=document.createElement("button");b.type="button";b.className="q";b.textContent="+ "+v;
+  b.onclick=function(){setAmt(Math.min(amount+v,DATA.max))};$("quick").appendChild(b);
+});
+function setAmt(n){amount=n;$("amt").value=n?fmt(n):"";render()}
+$("amt").oninput=function(){amount=parseInt(this.value.replace(/\D/g,""),10)||0;render(true)};
+$("all").onclick=function(){setAmt(Math.min(Math.floor(DATA.balance),DATA.max))};
+$("agree").onchange=render;
+
+// Turnover details modal
+function openD(){
+  var req=sum(function(r){return r.req}),done=sum(dn),rem=req-done,met=rem<=0;
+  $("sm").className="sm"+(met?" met":"");
+  $("smState").textContent=met?"Met":"Not met";
+  $("smBar").style.width=(req?Math.round(done/req*100):100)+"%";
+  $("smReq").textContent=peso(req);$("smDone").textContent=peso(done);$("smRem").textContent=peso(rem);
+  $("smTip").textContent=met?"Turnover requirement completed. You can withdraw.":"Complete the remaining turnover before you can withdraw.";
+  $("tb").innerHTML=DATA.records.map(function(r){
+    var ok=r.done>=r.req;
+    return '<tr><td><span class="tag'+({Bonus:" b",Other:" s"}[r.type]||"")+'">'+r.type+'</span></td><td>'+peso(r.amount)+'</td><td>'+peso(r.req)+'</td><td><span class="tag '+(ok?"ok":"w")+'">'+(ok?"Completed":"Not met")+'</span><span class="sub2">'+fmt(dn(r))+' / '+fmt(r.req)+'</span></td></tr>';
+  }).join("");
+  $("mask").classList.add("on");$("dok").focus();
+}
+function closeD(){$("mask").classList.remove("on");$("trBtn").focus()}
+$("trBtn").onclick=openD;$("dx").onclick=closeD;$("dok").onclick=closeD;
+$("mask").onclick=function(e){if(e.target===this)closeD()};
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&$("mask").classList.contains("on"))closeD()});
+
+function render(keepInput){
+  var t=total();
+  Array.prototype.forEach.call($("methods").children,function(b){b.setAttribute("aria-pressed",b.dataset.k===method)});
+  $("acct").textContent=(method+"  "+DATA.accounts[method]).trim();
+  // 流水为 0 时不显示提示
+  $("tr").hidden=!(t>0);$("trAmt").textContent=t.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+  var e="";
+  if(amount&&amount<DATA.min)e="Minimum withdrawal is "+peso(DATA.min)+".";
+  else if(amount>DATA.balance)e="Amount exceeds your balance.";
+  $("err").textContent=e;
+  $("sub").disabled=!(amount>=DATA.min&&amount<=DATA.max&&amount<=DATA.balance&&$("agree").checked);
+  if(keepInput!==true&&document.activeElement!==$("amt"))$("amt").value=amount?fmt(amount):"";
+}
+$("sub").onclick=function(){$("ok").style.display="block";this.disabled=true};
+var SAMPLE=DATA.records.slice();
+$("demo").onclick=function(){
+  closeD();
+  DATA.records=DATA.records.length?[]:SAMPLE.slice();
+  this.textContent=DATA.records.length?"演示:切换为「无未完成流水」":"演示:切换为「有未完成流水」";
+  render();
+};
+render();
+</script>
+</body>
+</html>
