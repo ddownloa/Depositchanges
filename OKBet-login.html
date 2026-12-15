@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OKBet · 手机注册/登录 · 交互说明</title>
+<style>
+  :root{
+    --primary:#0a6fa0; --primary-d:#085d86; --text:#333; --sub:#666; --muted:#999;
+    --line:#cfcfcf; --err:#e53935; --anno:#1a9be0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Roboto,Helvetica,Arial,sans-serif;background:#eef0f3;color:var(--text);min-width:1080px}
+  .page-head{max-width:1120px;margin:28px auto 16px;padding:0 20px;display:flex;align-items:baseline;justify-content:space-between}
+  .page-head h1{font-size:22px}
+  .page-head label{font-size:13px;color:#555;display:flex;gap:6px;align-items:center;cursor:pointer}
+  .stage{position:relative;max-width:1120px;margin:0 auto 60px;padding:0 20px}
+  #lines{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:5}
+  .notes{position:absolute;left:520px;top:0;width:560px}
+  .stage.no-anno #lines,.stage.no-anno .notes,.stage.no-anno .badge{display:none}
+
+  /* ===== 手机 ===== */
+  .phone{width:440px;background:#5a5a5a;position:relative;overflow:hidden;border:1px solid #bbb}
+  .banner{height:240px;background:#5f5f5f;display:flex;align-items:center;justify-content:center;color:#9a9a9a;font-size:28px;font-weight:700;letter-spacing:2px;position:relative}
+  .close{position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:50%;background:#fff;border:2px solid #333;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .close svg{width:16px;height:16px}
+  .card{background:#fff;border-radius:20px 20px 0 0;margin-top:-10px;padding:16px 30px 13px;position:relative}
+  .tabs{display:flex;justify-content:center;gap:70px;margin-bottom:22px}
+  .tab{font-size:18px;color:#444;padding:6px 4px 10px;cursor:pointer;position:relative;background:none;border:none}
+  .tab.active{color:#222;font-weight:500}
+  .tab.active::after{content:"";position:absolute;left:-6px;right:-6px;bottom:0;height:3px;border-radius:2px;background:#222}
+  .hint{font-size:14px;color:var(--sub);margin-bottom:10px}
+  .field{position:relative;margin-bottom:6px}
+  .input-wrap{position:relative}
+  .input{position:relative;z-index:1;width:100%;height:48px;border:1px solid var(--line);border-radius:6px;font-size:16px;font-family:inherit;padding:0 40px 0 14px;outline:none;color:#222;background:transparent;transition:border-color .15s}
+  .input-bg{position:absolute;inset:0;background:#fff;border-radius:6px}
+  .input::placeholder{color:#aaa}
+  .input:focus{border-color:var(--primary)}
+  .input.error{border-color:var(--err)}
+  .phone-field .input{padding-left:40px}
+  .ghost{position:absolute;left:41px;top:0;height:48px;line-height:48px;font-size:16px;white-space:pre;pointer-events:none;color:#bbb;z-index:0}
+  .ghost .typed{visibility:hidden}
+  .phone-icon{position:absolute;left:12px;top:12px;width:16px;height:24px;z-index:2}
+  .clear{position:absolute;right:12px;top:14px;width:20px;height:20px;border-radius:50%;background:#fff;border:1.5px solid #888;color:#666;font-size:11px;line-height:17px;cursor:pointer;display:none;z-index:2}
+  .clear.show{display:block}
+  .eye{position:absolute;z-index:2;right:10px;top:11px;width:28px;height:26px;background:none;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .err-msg{color:var(--err);font-size:12px;min-height:18px;padding-top:4px}
+  .row{display:flex;gap:16px;align-items:flex-start}
+  .row .field{flex:1}
+  .btn-send{width:92px;height:48px;border:none;border-radius:6px;background:var(--primary);color:#fff;font-size:16px;font-weight:600;cursor:pointer;flex-shrink:0}
+  .btn-send:disabled{background:#9cc3d6;cursor:not-allowed}
+  .link-right{text-align:right;margin:-2px 0 12px}
+  .link{color:var(--primary);font-size:14px;text-decoration:none;cursor:pointer;background:none;border:none;font-family:inherit}
+  .btn-main{width:100%;height:48px;border:none;border-radius:6px;background:var(--primary);color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+  .btn-main:active{background:var(--primary-d)}
+  .agree{display:flex;align-items:center;gap:12px;margin:18px 0 4px;font-size:14px;color:var(--sub)}
+  .agree input{appearance:none;width:22px;height:22px;border:1.5px solid var(--primary);border-radius:3px;cursor:pointer;flex-shrink:0;position:relative}
+  .agree input:checked{background:var(--primary)}
+  .agree input:checked::after{content:"";position:absolute;left:6px;top:2px;width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+  .agree.shake{animation:shake .35s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .or{display:flex;align-items:center;gap:12px;color:#888;font-size:14px;margin:42px 0 14px}
+  .or::before,.or::after{content:"";flex:1;height:1px;background:#ddd}
+  .socials{display:flex;justify-content:center;gap:32px}
+  .social{position:relative;width:42px;height:42px;border-radius:50%;border:1px solid #ddd;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .social svg{width:24px;height:24px}
+  .last-tag{position:absolute;top:40px;left:50%;transform:translateX(-50%);background:#555;color:#fff;font-size:12px;font-weight:600;padding:1px 8px;border-radius:9px;white-space:nowrap}
+  .help{text-align:center;font-size:14px;color:var(--sub);margin-top:26px}
+  .rg{text-align:center;margin-top:81px;font-size:14px;color:#222}
+  .rg-logos{display:flex;align-items:center;justify-content:center;gap:28px;margin:16px 0 12px}
+  .rg-logo{display:flex;flex-direction:column;align-items:center;font-size:9px;color:#1b4fa0}
+  .rg-logo b{font-size:20px;font-weight:900;letter-spacing:.5px;color:#1b3f8f}
+  .rg-sep{width:1px;height:38px;background:#ddd}
+  .age{display:flex;align-items:center;gap:4px}
+  .age span.circle{width:30px;height:30px;border-radius:50%;border:3px solid #d32f2f;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#222}
+  .age small{font-size:7px;color:#d32f2f;line-height:1.1;font-weight:700;text-align:left}
+  .copy{text-align:center;font-size:14px;color:var(--sub)}
+  .hidden{display:none!important}
+  .badge{position:absolute;width:20px;height:20px;border-radius:50%;background:var(--anno);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:6;box-shadow:0 0 0 2px #fff}
+
+  /* 弹窗 */
+  .mask{position:absolute;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:20;padding:24px}
+  .modal{background:#fff;border-radius:12px;width:100%;max-width:340px;overflow:hidden}
+  .modal h3{font-size:17px;text-align:center;padding:16px;border-bottom:1px solid #e5e5e5}
+  .modal-body{padding:14px 18px 20px}
+  .modal p{font-size:14px;color:#777;margin-bottom:8px}
+  .modal ul{list-style:none;font-size:14px;color:#333;margin-bottom:20px}
+  .modal li{display:flex;gap:10px;align-items:center;padding:8px 0}
+  .modal li svg{width:16px;height:16px;flex-shrink:0}
+  .modal .btn-main{width:70%;display:block;margin:0 auto}
+  .toast{position:fixed;left:50%;top:40%;transform:translateX(-50%);background:rgba(0,0,0,.78);color:#fff;font-size:14px;padding:10px 18px;border-radius:8px;z-index:30;max-width:80%;text-align:center}
+
+  /* 协议页 */
+  .terms{position:absolute;inset:0;background:#f4f5f7;z-index:15;display:flex;flex-direction:column}
+  .terms-nav{height:56px;background:#fff;display:flex;align-items:center;justify-content:center;position:relative;font-size:18px;font-weight:600;border-bottom:1px solid #eee}
+  .terms-nav button{position:absolute;left:10px;background:none;border:none;font-size:30px;cursor:pointer;color:#333;padding:0 10px;line-height:1}
+  .terms-tabs{display:flex;justify-content:center;gap:50px;background:#fff;border-bottom:1px solid #eee}
+  .terms-tabs button{height:50px;background:none;border:none;font-size:17px;color:#555;cursor:pointer;position:relative;font-family:inherit}
+  .terms-tabs button.active{color:#222;font-weight:600}
+  .terms-tabs button.active::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:2px;background:#222}
+  .terms-body{flex:1;overflow:auto;padding:12px}
+  .t-card{background:#fff;border:1px solid #e3e3e3;border-radius:8px;margin-bottom:12px}
+  .t-card h4{font-size:14px;padding:12px;border-bottom:1px solid #eee}
+  .t-card p{font-size:13px;color:#555;line-height:1.7;padding:12px}
+
+  /* ===== 标注 ===== */
+  .note{position:relative;margin-bottom:16px;width:100%;background:#fff;border:1px solid #d6e9f5;border-left:3px solid var(--anno);border-radius:8px;padding:14px 18px;font-size:13px;line-height:1.7;color:#333;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+  .note h3{display:flex;align-items:center;gap:8px;color:var(--anno);font-size:16px;margin-bottom:6px}
+  .note h3 i{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--anno);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center}
+  .note h4{font-size:13px;margin-top:8px}
+  .note ul{padding-left:18px;margin:2px 0}
+  .note .red{color:var(--err)}
+  .note .blue{color:var(--primary)}
+  .note .sub-title{color:var(--anno);font-weight:600;margin-top:10px}
+  .note .tip{margin-top:8px;padding:6px 10px;background:#fff8e6;border-radius:4px;color:#8a6200;font-size:12px}
+  .note code{background:#f1f3f5;padding:0 4px;border-radius:3px;font-size:12px}
+  .sec{font-size:15px;font-weight:700;color:#222;margin:0 0 10px;padding-left:2px}
+  .sec.next{margin-top:28px}
+  .fp-body{flex:1;display:flex;flex-direction:column;padding:24px 30px 24px;overflow:auto}
+  .fp-ill{display:flex;justify-content:center;margin:8px 0 28px}
+  .fp-actions{display:flex;flex-direction:column;gap:24px}
+  .btn-outline{width:100%;height:48px;border:1px solid var(--primary);border-radius:6px;background:#fff;color:var(--primary);font-size:16px;font-weight:600;cursor:pointer}
+  .fp-foot{margin-top:auto;padding-top:40px}
+  .note ol{padding-left:18px;margin:2px 0}
+  .demo{display:inline-block;margin-top:6px;font-size:12px;color:var(--primary);cursor:pointer;border:1px solid #b9d9ea;border-radius:12px;padding:1px 10px;background:#f3f9fd}
+</style>
+</head>
+<body>
+<div class="page-head">
+  <h1>移动端注册/登录 · 交互优化说明</h1>
+  <label><input type="checkbox" id="toggleAnno" checked> 显示标注</label>
+</div>
+
+<div class="stage" id="stage">
+  <svg id="lines"></svg>
+
+  <!-- ========== 手机界面 ========== -->
+  <div class="phone" id="phone">
+    <div class="banner">
+      运营广告位
+      <button class="close" aria-label="Close" onclick="toast('Close')">
+        <svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13" stroke="#333" stroke-width="3" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <button class="tab active" data-tab="sms">SMS Code</button>
+        <button class="tab" data-tab="pwd">Password</button>
+      </div>
+
+      <div id="phoneBox">
+      <div class="hint">Phone / Gcash or Maya number to get started</div>
+      <div class="field phone-field" id="a1">
+        <div class="input-wrap">
+          <div class="input-bg"></div>
+          <div class="ghost" id="ghost"></div>
+          <svg class="phone-icon" viewBox="0 0 16 24"><rect x="1" y="1" width="14" height="22" rx="2.5" fill="none" stroke="#999" stroke-width="1.6"/><rect x="3.5" y="4" width="9" height="13" fill="#bbb"/><circle cx="8" cy="20" r="1.2" fill="#999"/></svg>
+          <input id="phoneInput" class="input" type="tel" inputmode="numeric" placeholder="0XXX XXX XXXX" maxlength="13" autocomplete="tel">
+          <button class="clear" id="clearPhone" aria-label="Clear">✕</button>
+        </div>
+        <div class="err-msg" id="phoneErr"></div>
+      </div>
+      </div>
+
+      <div id="smsBox">
+        <div class="row">
+          <div class="field">
+            <input id="code" class="input" style="background:#fff" type="text" inputmode="numeric" maxlength="6" placeholder="Verify code">
+            <div class="err-msg" id="codeErr"></div>
+          </div>
+          <button class="btn-send" id="sendBtn">Send</button>
+        </div>
+        <div class="link-right"><button class="link" id="noCodeBtn">Didn't receive the code?</button></div>
+      </div>
+
+      <div id="pwdBox" class="hidden" style="padding-top:21px">
+        <div class="field" id="a5">
+          <input id="user" class="input" style="background:#fff;padding-right:14px" type="text" placeholder="Username / Phone Number" autocomplete="username">
+          <div class="err-msg" id="userErr"></div>
+        </div>
+        <div class="field" id="a6">
+          <input id="pwd" class="input" style="background:#fff;padding-right:48px" type="password" placeholder="Password" autocomplete="current-password">
+          <button class="eye" id="eyeBtn" aria-label="Show password"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z" fill="none" stroke="#0a6fa0" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="none" stroke="#0a6fa0" stroke-width="1.8"/><path d="M4 20L20 4" stroke="#0a6fa0" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+          <div class="err-msg" id="pwdErr"></div>
+        </div>
+        <div class="link-right"><button class="link" id="forgotBtn">Forgot Password?</button></div>
+      </div>
+
+      <button class="btn-main" id="submitBtn">Register / Login</button>
+
+      <label class="agree" id="agreeRow">
+        <input type="checkbox" id="agree">
+        <span>I agree to the <a class="link" data-terms="terms">Terms of use</a> and <a class="link" data-terms="privacy">Privacy policy</a>.</span>
+      </label>
+
+      <div class="or">Or</div>
+      <div class="socials" id="socials">
+        <button class="social" data-provider="google" aria-label="Google">
+          <svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.3 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.7-4.1-13.5-9.8l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg>
+        </button>
+        <button class="social" data-provider="facebook" aria-label="Facebook">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path fill="#fff" d="M15.1 12.6l.4-2.7h-2.6V8.2c0-.7.4-1.5 1.5-1.5h1.2V4.4s-1.1-.2-2.1-.2c-2.2 0-3.6 1.3-3.6 3.7v2h-2.4v2.7h2.4V24h2.9v-11.4h2.3z"/></svg>
+        </button>
+        <button class="social" data-provider="telegram" aria-label="Telegram">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#2AABEE"/><path fill="#fff" d="M5.4 11.8l11.6-4.5c.5-.2 1 .1.8.9l-2 9.3c-.1.7-.5.8-1.1.5l-3-2.2-1.4 1.4c-.2.2-.3.3-.6.3l.2-3.1 5.6-5c.2-.2 0-.3-.4-.1l-6.9 4.3-3-.9c-.6-.2-.6-.6.2-.9z"/></svg>
+        </button>
+      </div>
+      <div class="help">Need Help? <a class="link" onclick="toast('Customer Service')">Customer Service</a></div>
+
+      <div class="rg-logos" style="margin-top:81px">
+        <div class="rg-logo"><b>PAGCOR</b>osea.pagcor.ph</div>
+        <div class="rg-sep"></div>
+        <div class="rg-logo">
+          <div class="age"><span class="circle">21</span><small>GAMBLING CAN BE ADDICTIVE<br>KNOW WHEN TO STOP</small></div>
+          <span style="margin-top:3px">RGD@pagcor.ph</span>
+        </div>
+      </div>
+      <div class="copy">Copyright ©2026 OKBet All Rights Reserved</div>
+    </div>
+
+    <!-- ② 收不到验证码 弹窗 -->
+    <div class="mask hidden" id="helpModal">
+      <div class="modal">
+        <h3>Didn't receive the code?</h3>
+        <div class="modal-body">
+          <p>Please try the following:</p>
+          <ul>
+            <li><svg viewBox="0 0 16 16"><rect x="4" y="1" width="8" height="14" rx="1.5" fill="none" stroke="#555" stroke-width="1.3"/><circle cx="8" cy="12.5" r=".8" fill="#555"/></svg>Check if your phone number is correct.</li>
+            <li><svg viewBox="0 0 16 16"><rect x="2" y="10" width="2" height="4" fill="#555"/><rect x="6" y="7" width="2" height="7" fill="#555"/><rect x="10" y="4" width="2" height="10" fill="#555"/><rect x="14" y="1" width="1.5" height="13" fill="#bbb"/></svg>Make sure your phone has a good signal.</li>
+            <li><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="#555" stroke-width="1.3"/><path d="M5 7h6M5 9.5h4" stroke="#555" stroke-width="1.2"/></svg>Check your SMS inbox and spam messages.</li>
+            <li><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="#555" stroke-width="1.3"/><path d="M8 4.5V8l2.5 1.5" stroke="#555" stroke-width="1.3" fill="none"/></svg><span>Try again later, or <a class="link" id="toPwd" style="font-size:14px">log in with your password</a></span></li>
+          </ul>
+          <button class="btn-main" id="gotIt">Got It</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Forgot Password 页 -->
+    <div class="terms hidden" id="forgotPage" style="background:#fff">
+      <div class="terms-nav"><button id="forgotBack" aria-label="Back">‹</button>Forgot Password</div>
+      <div class="fp-body">
+        <div class="fp-ill" id="fp1">
+          <svg viewBox="0 0 120 100" width="120" height="100">
+            <path d="M34 44V30a20 20 0 0 1 40 0v14" fill="none" stroke="#222" stroke-width="3.5"/>
+            <rect x="22" y="44" width="64" height="46" rx="6" fill="#fff" stroke="#222" stroke-width="3.5"/>
+            <circle cx="54" cy="62" r="6" fill="none" stroke="#222" stroke-width="3"/>
+            <path d="M54 68v10" stroke="#222" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="88" cy="78" r="16" fill="#fff"/>
+            <path d="M101 78a13 13 0 1 1-4-9.4" fill="none" stroke="#222" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M99 61v9h-9" fill="none" stroke="#222" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="fp-actions" id="fpActions">
+          <button class="btn-main" id="fp2">Retrieve Password Via Phone Number</button>
+          <button class="btn-outline" id="fp3">Retrieve Or Login With Verification Code</button>
+        </div>
+        <div class="help" id="fp4" style="margin-top:56px">Need Help? <a class="link" onclick="toast('Customer Service')">Customer Service</a></div>
+        <div class="fp-foot">
+        <div class="rg-logos" style="margin-top:0">
+          <div class="rg-logo"><b>PAGCOR</b>osea.pagcor.ph</div>
+          <div class="rg-sep"></div>
+          <div class="rg-logo">
+            <div class="age"><span class="circle">21</span><small>GAMBLING CAN BE ADDICTIVE<br>KNOW WHEN TO STOP</small></div>
+            <span style="margin-top:3px">RGD@pagcor.ph</span>
+          </div>
+        </div>
+        <div class="copy">Copyright ©2026 OKBet All Rights Reserved</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ④ Terms & Policies 页 -->
+    <div class="terms hidden" id="termsPage">
+      <div class="terms-nav"><button id="termsBack" aria-label="Back">‹</button>Terms &amp; Policies</div>
+      <div class="terms-tabs">
+        <button data-tt="terms" class="active">Terms Of Use</button>
+        <button data-tt="privacy">Privacy Policy</button>
+      </div>
+      <div class="terms-body">
+        <div id="tt-terms">
+          <div class="t-card"><h4>1. Acceptance of Terms</h4><p>By registering or logging in, you confirm that you are at least 21 years old and agree to be bound by these Terms of Use.</p></div>
+          <div class="t-card"><h4>2. Account</h4><p>You are responsible for keeping your account credentials secure. One account per person is permitted.</p></div>
+          <div class="t-card"><h4>3. Responsible Gaming</h4><p>Gambling can be addictive. Please play responsibly and set limits that suit you.</p></div>
+        </div>
+        <div id="tt-privacy" class="hidden">
+          <div class="t-card"><h4>1. Information We Collect</h4><p>We collect your phone number and the information you provide during registration to operate your account.</p></div>
+          <div class="t-card"><h4>2. How We Use It</h4><p>Your information is used for account verification, security, and customer support.</p></div>
+          <div class="t-card"><h4>3. Your Rights</h4><p>You may request access to or correction of your personal data by contacting Customer Service.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 右侧补充说明 ========== -->
+  <div class="notes" id="notes">
+    <div class="sec">一、SMS Code 注册/登录</div>
+    <div class="note" data-anchor="a1">
+      <h3><i>1</i>手机输入框</h3>
+      <h4>a. 默认状态</h4>
+      <div>暗文提示，区号不变：<code>0XXX XXX XXXX</code></div>
+      <h4>b. 激活状态</h4>
+      <div>区号开头「0」高亮显示（自动填入），光标显示在第 2 位字符，其余位继续以暗文提示 <code>0|XXX XXX XXXX</code></div>
+      <h4>c. 输入状态</h4>
+      <div>输入框右侧显示清空按钮 ⓧ，剩余位暗文提示保持不变，如 <code>0965 |XXX XXXX</code>；点击清空后回到激活状态</div>
+      <h4>d. 校验状态</h4>
+      <ul>
+        <li>输入时不实时显示错误提示</li>
+        <li>手机号码输入框<b>失焦后</b>校验格式：<br>
+          格式错误提示（<span class="red">Please enter a valid phone number</span>）<br>
+          为空提示（<span class="red">Please enter your phone number</span>）<br>
+          错误态：输入框红色描边，错误文案显示在输入框下方</li>
+        <li>手机号码输入完成且格式校验正确，点击「Register/Login」按钮再校验手机号码是否注册成功/登录成功</li>
+      </ul>
+      <div class="sub-title">验证码的校验逻辑也改成：</div>
+      <ul>
+        <li>输入时不实时显示错误提示</li>
+        <li>验证码输入框<b>失焦后</b>校验格式：<br>
+          格式错误提示（<span class="red">Incorrect verification code</span>）<br>
+          为空提示（<span class="red">Please enter the verification code</span>）</li>
+        <li>验证码格式校验正确，点击「Register/Login」按钮再校验是否注册成功/登录成功</li>
+      </ul>
+    </div>
+
+    <div class="note" data-anchor="noCodeBtn">
+      <h3><i>2</i>收不到验证码 帮助弹窗</h3>
+      <h4>a. 文字按钮热区范围</h4>
+      <div><span class="blue">Didn't receive the code?</span> 整段文字</div>
+      <h4>b. 打开弹窗</h4>
+      <div>点击按钮热区，页面居中模态弹窗显示，内容：标题 + 4 条排查建议（号码是否正确 / 信号 / 短信收件箱与垃圾短信 / 稍后重试或改用密码登录）</div>
+      <div>第 4 条文案：Try again later, or <span class="blue">log in with your password</span></div>
+      <h4>c. 关闭弹窗</h4>
+      <ul><li>点击「Got It」按钮关闭模态弹窗</li><li>点击蓝色文字「<span class="blue">log in with your password</span>」：关闭弹窗，页面切换并定位到【Password】页签</li></ul>
+      <span class="demo" onclick="openHelp()">▶ 演示弹窗</span>
+    </div>
+
+    <div class="note" data-anchor="socials">
+      <h3><i>3</i>第三方社媒 快捷登录</h3>
+      <h4>a. 新增「Facebook」快捷登录</h4>
+      <div>排序优先级：Google → Facebook → Telegram</div>
+      <h4>b. 记录用户上次登录的快捷账号</h4>
+      <div>对应社媒图标下方显示「Last」标签（如上次用 Facebook 登录，则 Facebook 下显示 Last）；未使用过第三方登录时不显示</div>
+      <div class="tip">演示中点击任一社媒图标即可看到 Last 标签切换。</div>
+    </div>
+    <div class="note" data-anchor="agreeRow">
+      <h3><i>4</i>用户协议与隐私政策</h3>
+      <div>用户协议与隐私政策合并为一个页面「Terms &amp; Policies」：</div>
+      <ul>
+        <li>点击「<span class="blue">Terms of use</span>」热区 → 定位在 Terms &amp; Policies 页面的「Terms of use」页签</li>
+        <li>点击「<span class="blue">Privacy policy</span>」热区 → 定位在 Terms &amp; Policies 页面的「Privacy Policy」页签</li>
+        <li>页面结构：顶部返回按钮 + 标题；两个页签可切换；内容区按「标题 + 段落文本」卡片分段</li>
+      </ul>
+      <span class="demo" onclick="openTerms('terms')">▶ Terms of use</span>
+      <span class="demo" onclick="openTerms('privacy')">▶ Privacy policy</span>
+    </div>
+
+    <div class="sec next">二、Password 登录</div>
+    <div class="note" data-anchor="a5">
+      <h3><i>5</i>用户名/手机号码 输入框</h3>
+      <h4>a. 默认状态和输入状态</h4>
+      <div>保持不变</div>
+      <h4>b. 校验状态</h4>
+      <ul>
+        <li>输入时不实时显示错误提示</li>
+        <li>输入框<b>失焦后</b>校验格式：<br>
+          格式错误提示（<span class="red">Please enter a valid username or phone number</span>）<br>
+          为空提示（<span class="red">Please enter your username or phone number</span>）<br>
+          错误态：输入框红色描边，错误文案显示在输入框下方</li>
+        <li>用户名/手机号码输入完成且格式校验正确，点击「Login」按钮再校验是否登录成功：<br>
+          账号不存在提示（<span class="red">Account not found</span>）</li>
+      </ul>
+      <div class="tip">演示用格式规则（待确认）：纯数字按手机号校验（0 开头共 11 位）；含字母按用户名校验（暂时不设置具体规则）。</div>
+      <span class="demo" onclick="demoPwd('0965 224 676','')">▶ 格式错误</span>
+      <span class="demo" onclick="demoPwd('0965 224 6768','abc123',true)">▶ 账号不存在</span>
+    </div>
+
+    <div class="note" data-anchor="a6">
+      <h3><i>6</i>密码 输入框</h3>
+      <h4>a. 默认状态和输入状态</h4>
+      <div>保持不变；右侧眼睛图标切换密码显示/隐藏</div>
+      <h4>b. 校验状态</h4>
+      <ul>
+        <li>输入时不实时显示错误提示</li>
+        <li>输入框<b>失焦后</b>校验格式：<br>
+          格式错误提示（<span class="red">Incorrect password</span>）<br>
+          为空提示（<span class="red">Please enter your password</span>）</li>
+        <li>密码输入完成且格式校验正确，点击「Login」按钮再校验是否登录成功：<br>
+          密码错误提示（<span class="red">Incorrect password</span>）</li>
+      </ul>
+      <div class="tip">演示用格式规则（待确认）：6–20 位。演示账号 0912 345 6789 / abc123，其余密码均提示密码错误。</div>
+      <span class="demo" onclick="demoPwd('0912 345 6789','aa965')">▶ 格式错误</span>
+      <span class="demo" onclick="demoPwd('0912 345 6789','wrong123',true)">▶ 密码错误</span>
+      <span class="demo" onclick="demoPwd('0912 345 6789','abc123',true)">▶ 登录成功</span>
+    </div>
+
+    <div class="note" data-anchor="forgotBtn">
+      <h3><i>7</i>找回密码页面</h3>
+      <h4>a. 点击「<span class="blue">Forgot Password?</span>」按钮热区</h4>
+      <div>页面跳转至【Forgot Password 页面】（顶部返回按钮 + 标题「Forgot Password」，点击返回回到 Password 登录页）</div>
+      <h4>b. 页面内容（自上而下）</h4>
+      <ol>
+        <li><b>插图</b>：设计符合该页面功能的插图（锁 + 重置箭头）</li>
+        <li><b>功能按钮 1</b>：优先找回密码的「功能按钮 1」，主按钮样式（实底）<br>文案：Retrieve Password Via Phone Number</li>
+        <li><b>功能按钮 2</b>：次要找回密码的「功能按钮 2」，次按钮样式（描边）；如果还有第三种找回按钮，则依此以次要样式向下排序<br>文案：Retrieve Or Login With Verification Code</li>
+        <li><b>客户服务</b>：「Need Help? <span class="blue">Customer Service</span>」文字按钮位置<span class="red">根据上方功能按钮数量跟随上移或下移</span></li>
+      </ol>
+      <div>底部固定显示平台责任信息（PAGCOR、21+、Copyright）。</div>
+      <div class="tip">待确认：两个功能按钮点击后的流程待补充；演示中按钮 2 暂定为返回并切换到 SMS Code 页签。</div>
+      <span class="demo" onclick="openForgot()">▶ 打开找回密码页</span>
+      <span class="demo" onclick="toggleThird()">▶ 增减第 3 个找回按钮</span>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const phone = $('phoneInput'), code = $('code'), pwd = $('pwd');
+const MASK = '0XXX XXX XXXX';
+let mode = 'sms';
+
+function toast(msg){
+  const t=document.createElement('div'); t.className='toast'; t.textContent=msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(),1800);
+}
+function setErr(input, el, msg){ el.textContent=msg||''; input.classList.toggle('error', !!msg); }
+
+/* Tab */
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active'); mode=t.dataset.tab;
+  $('smsBox').classList.toggle('hidden', mode!=='sms');
+  $('pwdBox').classList.toggle('hidden', mode!=='pwd');
+  $('phoneBox').classList.toggle('hidden', mode!=='sms');
+  $('submitBtn').textContent = mode==='sms' ? 'Register / Login' : 'Login';
+  layout();
+});
+
+/* ① 手机号 */
+const digits=()=>phone.value.replace(/\D/g,'');
+const fmt=d=>{d=d.slice(0,11);return [d.slice(0,4),d.slice(4,7),d.slice(7)].filter(Boolean).join(' ');};
+function renderGhost(){
+  const v=phone.value, focused=document.activeElement===phone;
+  if(!v || !focused){ $('ghost').innerHTML=''; return; }
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  $('ghost').innerHTML='<span class="typed">'+esc(v)+'</span>'+esc(MASK.slice(v.length));
+}
+phone.addEventListener('focus',()=>{
+  setErr(phone,$('phoneErr'));
+  if(!phone.value){ phone.value='0'; requestAnimationFrame(()=>phone.setSelectionRange(1,1)); }
+  $('clearPhone').classList.toggle('show', digits().length>1);
+  renderGhost();
+});
+phone.addEventListener('input',()=>{
+  phone.value=fmt(digits());
+  $('clearPhone').classList.toggle('show', digits().length>1);
+  renderGhost();
+});
+function validatePhone(){
+  const d=digits();
+  if(!d||d==='0') return 'Please enter your phone number';
+  if(!/^0\d{10}$/.test(d)) return 'Please enter a valid phone number';
+  return '';
+}
+phone.addEventListener('blur',()=>{
+  if(digits()==='0') phone.value='';
+  $('clearPhone').classList.remove('show');
+  renderGhost();
+  setErr(phone,$('phoneErr'),validatePhone());
+});
+$('clearPhone').onmousedown=e=>e.preventDefault();
+$('clearPhone').onclick=()=>{ phone.value='0'; phone.focus(); phone.setSelectionRange(1,1); $('clearPhone').classList.remove('show'); renderGhost(); };
+
+/* 验证码 */
+function validateCode(){
+  const v=code.value.trim();
+  if(!v) return 'Please enter the verification code';
+  if(!/^\d{6}$/.test(v)) return 'Incorrect verification code';
+  return '';
+}
+code.addEventListener('input',()=>{ code.value=code.value.replace(/\D/g,''); });
+code.addEventListener('focus',()=>setErr(code,$('codeErr')));
+code.addEventListener('blur',()=>setErr(code,$('codeErr'),validateCode()));
+pwd.addEventListener('focus',()=>setErr(pwd,$('pwdErr')));
+const user=$('user');
+user.addEventListener('focus',()=>setErr(user,$('userErr')));
+function validateUser(){
+  const v=user.value.trim();
+  if(!v) return 'Please enter your username or phone number';
+  const compact=v.replace(/\s/g,'');
+  if(/^\d+$/.test(compact)) return /^0\d{10}$/.test(compact)?'':'Please enter a valid username or phone number';
+  return ''; // 用户名暂不设置具体格式规则
+}
+function validatePwd(){
+  if(!pwd.value) return 'Please enter your password';
+  if(pwd.value.length<6||pwd.value.length>20) return 'Incorrect password';
+  return '';
+}
+user.addEventListener('blur',()=>setErr(user,$('userErr'),validateUser()));
+pwd.addEventListener('blur',()=>setErr(pwd,$('pwdErr'),validatePwd()));
+/* 演示账号（模拟服务端） */
+const DEMO_ACCOUNTS={'09123456789':'abc123','okbet01':'abc123'};
+function demoPwd(u,pw,submit){
+  if(mode!=='pwd') document.querySelector('.tab[data-tab="pwd"]').click();
+  user.value=u; pwd.value=pw;
+  setErr(user,$('userErr'),validateUser()); setErr(pwd,$('pwdErr'),validatePwd());
+  if(submit){ $('agree').checked=true; $('submitBtn').click(); }
+}
+const EYE_OFF=$('eyeBtn').innerHTML;
+const EYE_ON='<svg viewBox="0 0 24 24" width="22" height="22"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z" fill="none" stroke="#0a6fa0" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="none" stroke="#0a6fa0" stroke-width="1.8"/></svg>';
+$('eyeBtn').onmousedown=e=>e.preventDefault();
+$('eyeBtn').onclick=()=>{ const show=pwd.type==='password'; pwd.type=show?'text':'password'; $('eyeBtn').innerHTML=show?EYE_ON:EYE_OFF; $('eyeBtn').setAttribute('aria-label', show?'Hide password':'Show password'); };
+
+let timer=null;
+$('sendBtn').onclick=()=>{
+  const e=validatePhone(); setErr(phone,$('phoneErr'),e); if(e) return;
+  let s=60; const b=$('sendBtn'); b.disabled=true; b.textContent=s+'s'; toast('Code sent');
+  timer=setInterval(()=>{ s--; b.textContent=s+'s'; if(s<=0){clearInterval(timer);b.disabled=false;b.textContent='Resend';} },1000);
+};
+
+/* ② 弹窗 */
+function openHelp(){ $('helpModal').classList.remove('hidden'); }
+$('noCodeBtn').onclick=openHelp;
+$('gotIt').onclick=()=>$('helpModal').classList.add('hidden');
+$('toPwd').onclick=e=>{ e.preventDefault(); $('helpModal').classList.add('hidden'); document.querySelector('.tab[data-tab="pwd"]').click(); };
+
+/* 提交 */
+$('submitBtn').onclick=()=>{
+  let pe='', ce='';
+  if(mode==='sms'){ pe=validatePhone(); setErr(phone,$('phoneErr'),pe); ce=validateCode(); setErr(code,$('codeErr'),ce); }
+  else { pe=validateUser(); setErr(user,$('userErr'),pe); ce=validatePwd(); setErr(pwd,$('pwdErr'),ce); }
+  if(pe||ce) return;
+  if(!$('agree').checked){
+    const r=$('agreeRow'); r.classList.remove('shake'); void r.offsetWidth; r.classList.add('shake');
+    toast('Please agree to the Terms of use and Privacy policy'); return;
+  }
+  if(mode==='pwd'){
+    const key=user.value.trim().replace(/\s/g,'').toLowerCase();
+    if(!(key in DEMO_ACCOUNTS)){ setErr(user,$('userErr'),'Account not found'); return; }
+    if(DEMO_ACCOUNTS[key]!==pwd.value){ setErr(pwd,$('pwdErr'),'Incorrect password'); return; }
+    toast('Login successful'); return;
+  }
+  toast('Register / Login …');
+};
+
+/* ③ 第三方 + Last */
+function renderLast(){
+  document.querySelectorAll('.last-tag').forEach(x=>x.remove());
+  let last=null; try{ last=localStorage.getItem('okbet_last_provider'); }catch(e){}
+  if(!last) last='facebook'; // 演示默认：与说明图一致
+  const btn=document.querySelector(`.social[data-provider="${last}"]`);
+  if(btn){ const t=document.createElement('span'); t.className='last-tag'; t.textContent='Last'; btn.appendChild(t); }
+}
+document.querySelectorAll('.social').forEach(b=>b.onclick=()=>{
+  try{ localStorage.setItem('okbet_last_provider', b.dataset.provider); }catch(e){}
+  renderLast(); toast('Continue with '+b.getAttribute('aria-label'));
+});
+renderLast();
+
+/* ④ 协议 */
+function openTerms(which){ $('termsPage').classList.remove('hidden'); switchTerms(which); }
+function switchTerms(which){
+  document.querySelectorAll('.terms-tabs button').forEach(b=>b.classList.toggle('active', b.dataset.tt===which));
+  $('tt-terms').classList.toggle('hidden', which!=='terms');
+  $('tt-privacy').classList.toggle('hidden', which!=='privacy');
+}
+document.querySelectorAll('[data-terms]').forEach(a=>a.onclick=e=>{ e.preventDefault(); e.stopPropagation(); openTerms(a.dataset.terms); });
+document.querySelectorAll('.terms-tabs button').forEach(b=>b.onclick=()=>switchTerms(b.dataset.tt));
+$('termsBack').onclick=()=>$('termsPage').classList.add('hidden');
+/* 找回密码页 */
+function openForgot(){ if(mode!=='pwd') document.querySelector('.tab[data-tab="pwd"]').click(); $('forgotPage').classList.remove('hidden'); }
+$('forgotBtn').onclick=openForgot;
+$('forgotBack').onclick=()=>$('forgotPage').classList.add('hidden');
+$('fp2').onclick=()=>toast('Retrieve Password Via Phone Number');
+$('fp3').onclick=()=>{ $('forgotPage').classList.add('hidden'); document.querySelector('.tab[data-tab="sms"]').click(); };
+function toggleThird(){
+  openForgot();
+  const ex=$('fp3b');
+  if(ex){ ex.remove(); return; }
+  const b=document.createElement('button'); b.className='btn-outline'; b.id='fp3b';
+  b.textContent='Retrieve Password Via Email (示例)'; b.onclick=()=>toast('示例：第三种找回方式');
+  $('fpActions').appendChild(b);
+}
+
+/* ===== 标注布局与引线 ===== */
+function layout(){
+  const stage=$('stage'), sr=stage.getBoundingClientRect();
+  const notes=[...document.querySelectorAll('.note')];
+  const svg=$('lines'); svg.innerHTML='';
+  document.querySelectorAll('.badge').forEach(b=>b.remove());
+  const notesLeft=$('notes').getBoundingClientRect().left-sr.left;
+  const phoneRight=$('phone').getBoundingClientRect().right-sr.left;
+  let prevBottom=0;
+  notes.forEach((n,i)=>{
+    const a=$(n.dataset.anchor); if(!a||!a.offsetParent) return;
+    const ar=a.getBoundingClientRect();
+    const ay=ar.top-sr.top+ar.height/2, ax=ar.right-sr.left;
+    const top=n.offsetTop;
+    prevBottom=top+n.offsetHeight;
+    // 编号徽标
+    const b=document.createElement('div'); b.className='badge';
+    b.textContent=n.querySelector('h3 i').textContent;
+    b.style.left=(phoneRight+6)+'px'; b.style.top=(ay-10)+'px';
+    stage.appendChild(b);
+  });
+  stage.style.minHeight=Math.max($('phone').offsetHeight, prevBottom)+'px';
+}
+$('toggleAnno').onchange=e=>{ $('stage').classList.toggle('no-anno', !e.target.checked); };
+window.addEventListener('load',layout);
+window.addEventListener('resize',layout);
+</script>
+</body>
+</html>
